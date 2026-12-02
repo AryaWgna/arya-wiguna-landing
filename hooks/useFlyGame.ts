@@ -23,11 +23,15 @@ export function useFlyGame() {
     running: false,
     over: false,
     score: 0,
+    startedAt: 0,
+    durationMs: 0,
   });
   const [running, setRunning] = useState(false);
   const [over, setOver] = useState(false);
   const [score, setScore] = useState(0);
   const [high, setHigh] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+  const [runId, setRunId] = useState(0);
 
   useEffect(() => {
     try {
@@ -45,8 +49,11 @@ export function useFlyGame() {
     st.score = 0;
     st.y = H / 2;
     st.targetY = H / 2;
+    st.startedAt = performance.now();
+    st.durationMs = 0;
     setOver(false);
     setScore(0);
+    setDurationMs(0);
     setRunning(true);
   }, []);
 
@@ -120,10 +127,14 @@ export function useFlyGame() {
       if (hit || st.y <= PLAYER_R || st.y >= H - PLAYER_R) {
         st.over = true;
         st.running = false;
+        const elapsed = Math.max(0, Math.round(now - st.startedAt));
+        st.durationMs = elapsed;
         setOver(true);
         setRunning(false);
         const finalScore = Math.floor(st.score);
         setScore(finalScore);
+        setDurationMs(elapsed);
+        setRunId((n) => n + 1);
         setHigh((prev) => {
           const next = Math.max(prev, finalScore);
           try {
@@ -164,5 +175,16 @@ export function useFlyGame() {
     return () => cancelAnimationFrame(rafRef.current);
   }, [running]);
 
-  return { canvasRef, running, over, score, high, start, stop, setPointerY };
+  return {
+    canvasRef,
+    running,
+    over,
+    score,
+    high,
+    durationMs,
+    runId,
+    start,
+    stop,
+    setPointerY,
+  };
 }
